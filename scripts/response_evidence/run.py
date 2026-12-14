@@ -12,10 +12,10 @@ def main():
     for name in ['run-id','expected-source']:p.add_argument('--'+name,required=True)
     a=p.parse_args()
     if not os.environ.get('SLURM_JOB_ID') or os.environ.get('EMFM_JOB_SOURCE_COMMIT')!=a.expected_source:
-        p.error('Independent biological response statistics and figures require Slurm and exact source')
+        p.error('Independent biological response statistics require Slurm and exact source')
     from emfm.data.download import sha256_file
     from emfm.evaluation.external_baselines.io import validated_method_run
-    from emfm.evaluation.response_evidence.study import run,plot
+    from emfm.evaluation.response_evidence.study import run
     from emfm.infrastructure.persistent_workspace import validated_persistent_root,persistent_task_output
     code=Path(__file__).resolve().parents[2];path=a.plan if a.plan.is_absolute() else code/a.plan
     settings=json.loads(path.read_text());spec=settings['parent'];root=validated_persistent_root(Path.cwd(),a.storage_root)
@@ -30,7 +30,7 @@ def main():
         estimated_output_bytes=64*2**20,scratch_bytes=128*2**20)
     record={'source_commit':a.expected_source,'job_id':os.environ['SLURM_JOB_ID'],'protocol_sha256':sha256_file(path),
             'parent_manifest_sha256':spec['manifest_sha256'],'storage':storage}
-    (output/'config.json').write_text(json.dumps(record,indent=2));summary=run(a.input,settings,output);plot(output)
+    (output/'config.json').write_text(json.dumps(record,indent=2));summary=run(a.input,settings,output)
     (output/'completed.json').write_text(json.dumps({**record,'complete':True,'artifacts':{
         f.name:{'size':f.stat().st_size,'sha256':sha256_file(f)} for f in output.iterdir() if f.is_file()}},indent=2))
     print(json.dumps({'output':str(output),'summary':summary}),flush=True)

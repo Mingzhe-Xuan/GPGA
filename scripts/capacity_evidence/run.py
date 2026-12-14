@@ -12,10 +12,10 @@ def main():
     for name in ('layout-sha256','expected-source','run-id'):p.add_argument('--'+name,required=True)
     a=p.parse_args()
     if not os.environ.get('SLURM_JOB_ID') or os.environ.get('EMFM_JOB_SOURCE_COMMIT')!=a.expected_source:
-        p.error('Actual capacity evidence and scientific figures require Slurm and exact submitted source')
+        p.error('Actual capacity evidence require Slurm and exact submitted source')
     from emfm.data.download import sha256_file
     from emfm.evaluation.external_baselines.io import validated_method_run
-    from emfm.evaluation.capacity_evidence.study import run,plot
+    from emfm.evaluation.capacity_evidence.study import run
     from emfm.infrastructure.persistent_workspace import persistent_task_output,validated_persistent_root
     code=Path(__file__).resolve().parents[2];path=a.plan if a.plan.is_absolute() else code/a.plan
     settings=json.loads(path.read_text());root=validated_persistent_root(Path.cwd(),a.storage_root)
@@ -41,7 +41,7 @@ def main():
         estimated_output_bytes=128*2**20,scratch_bytes=512*2**20)
     record={'source_commit':a.expected_source,'job_id':os.environ['SLURM_JOB_ID'],'storage':storage,
             'protocol_sha256':sha256_file(path),'layout_sha256':a.layout_sha256}
-    (output/'config.json').write_text(json.dumps(record,indent=2));summary=run(entries,output);plot(output)
+    (output/'config.json').write_text(json.dumps(record,indent=2));summary=run(entries,output)
     (output/'completed.json').write_text(json.dumps({**record,'complete':True,'artifacts':{
         f.name:{'size':f.stat().st_size,'sha256':sha256_file(f)} for f in output.iterdir() if f.is_file()}},indent=2))
     print(json.dumps({'output':str(output),'summary':summary}),flush=True)

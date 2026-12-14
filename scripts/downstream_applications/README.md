@@ -1,15 +1,5 @@
 # GPGA downstream biological applications
 
-`figures.py --presentation applications` adds the optional application-focused
-main figure: the prespecified islet RNA--HbA1c scatter, measured versus held-out
-immune-aging associations, and independent flow concordance. It verifies the
-frozen endpoint and islet-prediction producers against the publication summary
-`docs/paper/english/applications-evidence.json`. `application_layout.py` owns
-this layout. Both Nature and ICML vectors are produced; the complete original
-comparison/negative-sensitivity figures are copied unchanged as supplement
-assets. The original `--presentation comparisons` remains the default.
-This changes presentation only; it refits no estimator or supervised readout.
-
 `blend.py --fit-directory <frozen-fit> --parent-manifest-sha256 <exact-SHA> --source-cache <pinned-author-cache>
 --archive-cache <cache> --rscript <native-Rscript> --storage-root <root> --run-id <id>`
 adds both native BLEND default/mixSQP and EMMAP outputs without refitting or
@@ -57,13 +47,6 @@ and refits every supervised flow readout within each of 2000 bootstrap draws.
 It also compares islet correlations using paired, common-subject resamples.
 This supplements intervals conditional on the original fitted readouts; a
 smaller association p value alone does not establish superiority.
-
-`figures.py --storage-root <root> --run-id <id>` verifies the four adopted
-endpoint/uncertainty producers and renders the islet and blood applications
-as separate compact PDF/SVG figures in both Nature and ICML styles. Negative
-full-reference results, small-sample degradation and intervals crossing zero
-remain visible. It reuses the existing manuscript typography settings and
-does not change the original paper figures.
 
 Inputs: the immutable original blood cache/metadata and downloaded islet bulk
 and independently collected healthy-reference RDS files. Output: a new task-run

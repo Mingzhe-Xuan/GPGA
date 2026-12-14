@@ -55,11 +55,6 @@ or claim of universal robustness is produced. Generation validity and method
 qualification failures are distinguished. All traces and count-role metadata
 are retained in ignored producer outputs.
 
-`figures.py` plots each scenario separately, including paired MSE increments
-from its own zero anchor. Unqualified points remain missing; they are neither
-zero errors nor connected through an imputed curve. The collector can request
-PDF/SVG figures in a verified Matplotlib environment without changing fits.
-
-All real aggregation, generation, fitting, scoring and scientific plotting
+All real aggregation, generation, fitting and scoring
 require Slurm. Tests use tiny artificial arrays; the CLI checks submitted
 source, full parent manifests/statuses and original source/role identities.

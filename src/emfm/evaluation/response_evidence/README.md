@@ -2,7 +2,7 @@
 
 This optional read-only module consumes the exact original program-evidence
 producer, replays its gene and grouped responses, and retains all eight control
-program cases. No source/query model is refit. All actual statistics and figures
+program cases. No source/query model is refit. All cohort statistics
 run through Slurm; the original Reactome analysis and program assignments remain.
 
 `response_statistics` measures source-RNA-weighted gene sign coherence and the
@@ -24,5 +24,4 @@ comparisons form one BH family. They compare source-matched random partitions,
 not randomized biological conditions. Matching does not remove gene correlation
 or establish exchangeability/global FDR control. Folds, types, programs and
 permutations add no independent donors. The analysis is posthoc and exploratory.
-`plot` exports heatmaps and matched interaction boxplots as PDF/SVG; every donor
-and unsuccessful comparison remains visible.
+The numerical outputs retain each donor and unsuccessful comparison.

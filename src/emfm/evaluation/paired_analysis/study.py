@@ -3,7 +3,6 @@ import csv
 import hashlib
 import json
 from pathlib import Path
-import numpy as np
 from .io import canonical_folds, external_predictions, original_main
 from .stats import pair_summary, sample_errors
 
@@ -97,39 +96,3 @@ def run(input_directory, index, parents, settings, output):
                'failures': len(failures), 'expected_original_folds': settings['expected_folds']}
     write_json(output / 'summary.json', summary)
     return summary
-
-
-def plot_effects(output):
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-    output = Path(output)
-    effects = json.loads((output / 'paired_effects.json').read_text())
-    complete = [r for r in effects if r['complete']]
-    if not complete:
-        return []
-    names = []
-    for dataset in ('kang', 'baron', 'cellbench', 'gse220605'):
-        records = [r for r in complete if r['dataset'] == dataset]
-        if not records:
-            continue
-        height = 4 if dataset == 'cellbench' else 2.6
-        figure, axes = plt.subplots(len(records), 1, figsize=(9, height * len(records)), squeeze=False)
-        for ax, record in zip(axes[:, 0], records):
-            rows = record['units']
-            x = np.arange(len(rows))
-            ax.axhline(0, color='0.5', linewidth=.8)
-            ax.scatter(x, [r['delta_MSE'] for r in rows], s=25)
-            ax.set_xticks(x)
-            ax.set_xticklabels([r['unit'] for r in rows], rotation=70, ha='right', fontsize=7)
-            ax.set_ylabel('MSE(ours) - MSE(baseline)')
-            ax.set_title(dataset + ' / ' + record['comparator'] +
-                         ': paired descriptive units; shared reference fits fixed', fontsize=9)
-            ax.grid(axis='y', alpha=.2)
-        figure.tight_layout()
-        for extension in ('png', 'svg'):
-            name = 'paired_effects_' + dataset + '.' + extension
-            figure.savefig(output / name, dpi=150)
-            names.append(name)
-        plt.close(figure)
-    return names

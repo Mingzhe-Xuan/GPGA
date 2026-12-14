@@ -7,13 +7,13 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ['layout','storage-root']:p.add_argument('--'+name,type=Path,required=True)
     for name in ['layout-sha256','expected-source','run-id']:p.add_argument('--'+name,required=True)
-    p.add_argument('--plots',action='store_true');a=p.parse_args()
+    a=p.parse_args()
     if not os.environ.get('SLURM_JOB_ID') or os.environ.get('EMFM_JOB_SOURCE_COMMIT')!=a.expected_source:
         p.error('Actual full-producer audit and scientific aggregation require Slurm and exact source')
     import numpy as np
     from emfm.data.download import sha256_file
     from emfm.evaluation.external_baselines.io import validated_method_run,validated_bundle
-    from emfm.evaluation.efficiency.reporting import collect,write_tables,plot_results
+    from emfm.evaluation.efficiency.reporting import collect,write_tables
     from emfm.infrastructure.persistent_workspace import validated_persistent_root,persistent_task_output
     root=validated_persistent_root(Path.cwd(),a.storage_root);code=Path(__file__).resolve().parents[2]
     if sha256_file(a.layout)!=a.layout_sha256:raise ValueError('Exact formal producer layout required')
@@ -53,7 +53,6 @@ def main():
         truth_read_only_after_original_fits=True,all_formal_artifacts_verified=True)
     (output/'config.json').write_text(json.dumps(record,indent=2));write_tables(output,results,accuracy,stages,summary)
     (output/'hardware.json').write_bytes((formal/'hardware.json').read_bytes())
-    if a.plots:plot_results(output,results)
     (output/'completed.json').write_text(json.dumps({**record,'complete':True,'artifacts':{
         q.name:{'size':q.stat().st_size,'sha256':sha256_file(q)} for q in output.iterdir() if q.is_file()}},indent=2))
     print(json.dumps({'output':str(output),'summary':summary}),flush=True)

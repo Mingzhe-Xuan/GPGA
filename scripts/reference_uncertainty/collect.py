@@ -9,10 +9,10 @@ def main():
     for key in ['run-id','expected-source']:p.add_argument('--'+key,required=True)
     a=p.parse_args()
     if not os.environ.get('SLURM_JOB_ID') or os.environ.get('EMFM_JOB_SOURCE_COMMIT')!=a.expected_source:
-        p.error('Scientific uncertainty aggregation and figures require Slurm and exact submitted source')
+        p.error('Reference sensitivity summaries require Slurm and exact submitted source')
     from emfm.data.download import sha256_file
     from emfm.evaluation.external_baselines.io import validated_method_run
-    from emfm.evaluation.reference_uncertainty.collection import check_design,plot_deletions,fixed_query_reference_omissions,read_score_rows
+    from emfm.evaluation.reference_uncertainty.collection import check_design,fixed_query_reference_omissions,read_score_rows
     from emfm.evaluation.reference_uncertainty.study import complete_range
     from emfm.evaluation.paired_analysis.study import write_json,write_rows
     from emfm.infrastructure.persistent_workspace import validated_persistent_root,persistent_task_output
@@ -48,9 +48,7 @@ def main():
             'original_query_conditions_unchanged':True} for d,_,r in fixed},
         'all_parent_artifacts_verified':True,'full_reference_and_program_refits':True,'new_p_values_or_CI':False})
     write_rows(output/'paired-effects.tsv',[{'dataset':d,**r} for d,_,rows in accepted for r in rows])
-    plot_deletions(accepted,output)
     write_rows(output/'fixed-query-reference-effects.tsv',[{'dataset':d,**r} for d,_,rows in fixed for r in rows])
-    plot_deletions(fixed,output,filename='fixed-query-reference-effects',fixed_queries=True)
     write_json(output/'completed.json',{**record,'complete':True,'artifacts':{
         q.name:{'size':q.stat().st_size,'sha256':sha256_file(q)} for q in output.iterdir() if q.is_file()}})
     print(json.dumps({'complete':True,'datasets':[d for d,_,_ in accepted]}),flush=True)

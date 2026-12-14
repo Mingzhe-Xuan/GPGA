@@ -33,7 +33,7 @@ def main():
     code=Path(__file__).resolve().parents[2]
     subprocess.run([sys.executable,str(code/'scripts/efficiency/summarize.py'),'--layout',str(path),
         '--layout-sha256',sha256_file(path),'--storage-root',str(root),'--expected-source',a.expected_source,
-        '--run-id',a.run_id,'--plots'],check=True)
+        '--run-id',a.run_id],check=True)
 
 
 if __name__=='__main__':main()

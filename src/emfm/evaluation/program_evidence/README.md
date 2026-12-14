@@ -31,13 +31,10 @@ For Kang, whole query donors are excluded from source reconstruction; control
 programs are tested against that donor's paired control/stimulated counts.
 Each fold is shown separately; numeric program IDs are not aligned across
 folds. Baron has no invented treatment axis. This initial module covers the
-20 original biological cases; technical-fold plots, capacity diagnostics and
-perturbation/refit experiments remain separate unfinished tasks.
+20 original biological cases.
 
 Output tables retain all genes, terms, fold identities, support/qualification
-failures and matched-null diagnostics. PDF/SVG figures require Matplotlib,
-which is optional and must be provided by a verified private environment.
-All actual biological aggregation, enrichment and scientific plotting run
+failures and matched-null diagnostics. Biological aggregation and enrichment run
 under Slurm. Local tests use tiny artificial data only.
 
 `prepare_annotations` creates deterministic GO symbol GMT and a separate
@@ -57,9 +54,3 @@ This runs the same original 20 cases, exact source-supported backgrounds and
 1,000 expression/detection-matched permutations, with a new joint two-database
 BH family per case. It does not complete GO preprocessing or replace the
 original Reactome-only analysis. Never copy adjusted values between families.
-
-Enrichment PDF/SVG exports include tight bounds and explicit padding so the
-multi-line case title stays inside the page. The synthetic two-library layout
-check uses PyMuPDF in the test environment to inspect every text span, including
-short and wrapped labels; it also requires unchanged input TSV bytes. PyMuPDF
-is a development check dependency and is not needed by the Slurm plot runtime.

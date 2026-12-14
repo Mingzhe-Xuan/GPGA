@@ -11,10 +11,6 @@ sys.path.insert(0, str(ROOT / "src"))
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    replay = commands.add_parser("replay", help="recompute Table 1 and the empirical figures from the source data")
-    replay.add_argument("--archive", type=Path, default=ROOT / "inputs/source-data.zip")
-    replay.add_argument("--out", type=Path, required=True)
-    replay.add_argument("--figures", action="store_true")
     fit = commands.add_parser("fit", help="fit GPGA to prepared source and bulk counts")
     fit.add_argument("--counts", type=Path, required=True)
     fit.add_argument("--out", type=Path, required=True)
@@ -33,10 +29,7 @@ def main():
     clinical.add_argument("--input", type=Path, required=True)
     clinical.add_argument("--out", type=Path, required=True)
     options = parser.parse_args()
-    if options.command == "replay":
-        from reproduction.replay import replay_results
-        replay_results(options.archive, options.out, figures=options.figures)
-    elif options.command == "benchmark":
+    if options.command == "benchmark":
         from reproduction.benchmarks import benchmark
         benchmark(options.dataset, options.input, options.out)
     elif options.command == "fetch":

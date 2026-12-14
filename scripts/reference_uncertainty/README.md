@@ -24,9 +24,8 @@ bootstrap draw. The output is finite-cohort sensitivity, not a population CI.
 
 `collect.py --producers configs/deconvolution-reference-uncertainty-producers-v1.json`
 additionally takes `--runs-root`, `--storage-root`, `--expected-source` and
-`--run-id`. It rechecks both exact producer statuses and all artifact hashes,
-retains the full 8/4 omission grids, and produces a PDF/SVG comparison figure
-in a separate summary directory. Scientific plotting also requires Slurm.
+`--run-id`. It rechecks both exact producer statuses and all artifact hashes
+and writes paired and fixed-query reference effects for the full 8/4 omission grids.
 
 `strong_blend.py` independently adds both native BLEND settings to this same
 8/4-donor deletion design. Its separate plan pins the original three inputs,
@@ -47,7 +46,4 @@ After both queued strong-reference producers finish, use
 `collect_strong_blend.py --storage-root "$STORAGE_ROOT" --expected-source "$SOURCE_COMMIT" --run-id <new-summary-run>`
 in Slurm. The frozen producer roster names both original jobs. It audits all
 artifacts, replays every prediction/MSE, original weight and both full deletion
-effect grids from query rows, then draws one complete two-estimand PDF/SVG figure
-for each BLEND setting. Incomplete comparisons retain null full ranges and
-explicitly marked failed units. Original EMixed figures and all fit producers
-remain unchanged.
+effect grids from query rows for each BLEND setting. Incomplete comparisons retain null full ranges and explicitly marked failed units.

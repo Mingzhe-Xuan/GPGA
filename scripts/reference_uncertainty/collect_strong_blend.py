@@ -1,4 +1,4 @@
-"""Slurm-only full artifact audit, score replay and strong-reference figures."""
+"""Slurm-only full artifact audit, score replay and strong-reference sensitivity estimates."""
 import argparse
 import json
 import os
@@ -13,11 +13,11 @@ def main():
     args = parser.parse_args()
     if (not os.environ.get('SLURM_JOB_ID')
             or os.environ.get('EMFM_JOB_SOURCE_COMMIT') != args.expected_source):
-        parser.error('Actual strong-reference aggregation and figures require Slurm and exact source')
+        parser.error('Reference sensitivity summaries require Slurm and exact source')
     from emfm.data.download import sha256_file
     from emfm.evaluation.external_baselines.io import validated_method_run
     from emfm.evaluation.reference_uncertainty.collection import read_score_rows
-    from emfm.evaluation.reference_uncertainty.strong_collection import validated_effects, plot_effects
+    from emfm.evaluation.reference_uncertainty.strong_collection import validated_effects
     from emfm.evaluation.paired_analysis.study import write_json
     from emfm.infrastructure.persistent_workspace import validated_persistent_root, persistent_task_output
     code = Path(__file__).resolve().parents[2]
@@ -77,7 +77,6 @@ def main():
     write_json(output/'config.json', config)
     write_json(output/'summary.json', dict(datasets=accepted, all_parent_artifacts_verified=True,
                                           no_new_population_p_values_or_intervals=True))
-    plot_effects(accepted, output)
     write_json(output/'completed.json', {**config, 'complete': True,
         'artifacts': {p.name: dict(size=p.stat().st_size, sha256=sha256_file(p))
                       for p in output.iterdir() if p.is_file()}})

@@ -18,7 +18,7 @@ M8/M16 points. An anchor also replays the original random score. Complete failed
 query/fold denominators remain mandatory; missing scores are never replaced by
 successful-only values or another solver.
 
-All real fits, score collection and plots require Slurm. The coordinator uses
+All real fits and score collection require Slurm. The coordinator uses
 the unchanged original biological/native runners and writes independent child
 and controller directories, preserving all old results. Collection requires
 exactly75 unique producers and100 point identities. Seed ranges are descriptive

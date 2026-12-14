@@ -10,11 +10,10 @@ def main():
     for name in ['layout-sha256','run-id','expected-source']:p.add_argument('--'+name,required=True)
     a=p.parse_args()
     if not os.environ.get('SLURM_JOB_ID') or os.environ.get('EMFM_JOB_SOURCE_COMMIT')!=a.expected_source:
-        p.error('Actual random-control statistics and figures require Slurm and exact submitted source')
+        p.error('Actual random-control statistics require Slurm and exact submitted source')
     from emfm.data.download import sha256_file
     from emfm.evaluation.external_baselines.io import validated_method_run
     from emfm.evaluation.program_random_controls.plan import collect_points
-    from emfm.evaluation.program_random_controls.plots import plot_controls
     from emfm.infrastructure.persistent_workspace import validated_persistent_root,persistent_task_output
     code=Path(__file__).resolve().parents[2];plan_path=a.plan if a.plan.is_absolute() else code/a.plan
     settings=json.loads(plan_path.read_text());root=validated_persistent_root(Path.cwd(),a.storage_root)
@@ -60,7 +59,7 @@ def main():
     summary={'expected_controllers':75,'recorded_controllers':len(summaries),'expected_points':100,'recorded_points':len(points),
         'all_learned_metrics_replayed':True,'all_seed_failures_retained':True,'main_M_reselected':False,
         'population_confidence_intervals':False,'successful_subset_ranges_produced':False,'inference_source':next(iter(sources))}
-    (output/'summary.json').write_text(json.dumps(summary,indent=2));plot_controls(points,reference,settings,output)
+    (output/'summary.json').write_text(json.dumps(summary,indent=2))
     record={'source_commit':a.expected_source,'job_id':os.environ['SLURM_JOB_ID'],'protocol_sha256':sha256_file(plan_path),
         'layout_sha256':a.layout_sha256,'storage':storage,'complete':True,'artifacts':{
             q.name:{'size':q.stat().st_size,'sha256':sha256_file(q)} for q in output.iterdir() if q.is_file()}}

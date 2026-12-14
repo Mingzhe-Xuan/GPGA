@@ -1,1 +1,1 @@
-"""Portable reproduction workflows for the GPGA manuscript."""
+"""Portable GPGA experiment workflows."""

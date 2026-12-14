@@ -21,10 +21,9 @@ the old mechanism results or main accuracy table. The original evaluator's new
 `query_builder` keyword defaults to its original generator.
 
 `summarize.py --layout <all-eight-producer-layout> --layout-sha256 <sha>` also
-takes `--storage-root`, `--expected-source`, `--run-id` and optionally `--plots`.
+takes `--storage-root`, `--expected-source` and `--run-id`.
 It requires successful exact statuses and all artifact hashes for all eight
-original donors, and produces separate complete accuracy/excess-error and false
-composition-drift figures. Failed methods/points remain in the full denominator.
+original donors, and produces separate complete accuracy, excess-error and composition-drift summaries. Failed methods/points remain in the full denominator.
 
 The optional `--plan configs/deconvolution-state-mixture-strong-blend-v1.json`
 appends both native BLEND full-RNA settings to the same six original methods.
@@ -42,7 +41,7 @@ For this strong-control extension use `summarize_blend.py`, supplying
 `--original-layout`/`--original-layout-sha256` for the complete original eight.
 It first audits all sixteen producer manifests/statuses/artifacts and verifies
 the actual original 200 queries and six-method outputs. Only then does it call
-the unchanged complete-grid area/drift/plot functions. The numerical replay
+the unchanged complete-grid area and drift functions. The numerical replay
 proof is saved in the same output manifest. `summarize.py` remains unchanged
 for the original experiment; all actual replay and aggregation require Slurm.
 
@@ -50,7 +49,7 @@ For already queued producers, `summarize_blend_after_complete.py` accepts a
 SHA-pinned `--roster` mapping every original donor to its exact `job_id`,
 `source`, `directory` and durable `status`, with `--roster-sha256`. Submit it
 after successful completion of all eight jobs. It also takes the original
-layout and SHA, storage root, expected source, run ID and optional `--plots`.
+layout and SHA, storage root, expected source and run ID.
 It validates all eight terminal identities and every producer artifact before
 freezing an independent layout and calling the same replay-gated summary.
 There are no new fits, altered query axes or successful-subset summaries.

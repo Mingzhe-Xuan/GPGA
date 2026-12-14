@@ -13,13 +13,12 @@ def main():
     p.add_argument('--storage-root', type=Path, required=True)
     p.add_argument('--run-id', required=True)
     p.add_argument('--expected-source', required=True)
-    p.add_argument('--plots', action='store_true')
     a = p.parse_args()
     if not os.environ.get('SLURM_JOB_ID') or os.environ.get('EMFM_JOB_SOURCE_COMMIT') != a.expected_source:
-        p.error('Real paired-error statistics and figures require Slurm and exact submitted source')
+        p.error('Real paired-error statistics require Slurm and exact submitted source')
     from emfm.data.download import sha256_file
     from emfm.evaluation.external_baselines.io import validated_bundle, validated_method_run
-    from emfm.evaluation.paired_analysis.study import run, plot_effects
+    from emfm.evaluation.paired_analysis.study import run
     from emfm.infrastructure.persistent_workspace import validated_persistent_root, persistent_task_output
     code = Path(__file__).resolve().parents[2]
     plan_path = a.plan if a.plan.is_absolute() else code / a.plan
@@ -54,11 +53,9 @@ def main():
         estimated_output_bytes=64 * 2**20, scratch_bytes=128 * 2**20)
     record = {'source_commit': a.expected_source, 'job_id': os.environ['SLURM_JOB_ID'],
               'protocol_sha256': sha256_file(plan_path), 'layout_sha256': a.layout_sha256,
-              'storage': storage, 'plots_requested': a.plots}
+              'storage': storage}
     (output / 'config.json').write_text(json.dumps(record, indent=2))
     summary = run(parents['input-bundle'], index, parents, settings, output)
-    if a.plots:
-        plot_effects(output)
     (output / 'completed.json').write_text(json.dumps({**record, 'complete': True, 'artifacts': {
         path.name: {'size': path.stat().st_size, 'sha256': sha256_file(path)}
         for path in output.iterdir() if path.is_file()}}, indent=2))

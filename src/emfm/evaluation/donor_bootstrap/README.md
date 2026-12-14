@@ -25,7 +25,7 @@ and refits the pinned author EMixed RNA core. The pooled signature adds its
 original pseudocount once after pooling; primary profiles use their original
 per-source smoothing. Biological queries have no calibration-label budget.
 
-Every real input aggregation, fit, bootstrap score and scientific plot requires
+Input aggregation, fitting and bootstrap scoring require
 Slurm. Local checks use tiny artificial cohorts. Actual original-all-ones replay
 of partitions (up to label naming), predictions and scores must pass before a
 200-draw pilot. Original predictions are never substituted for bootstrap refits.

@@ -16,6 +16,5 @@ be added to validation time again. Per-method bulk cost excludes shared preparat
 
 Source EM/empty hard partition, bulk stationarity and local RNA-target identification
 failures are classified separately. Local rank does not certify global identification
-and a numerical failure does not prove a biological assumption false. Scientific
-analysis and PDF/SVG figures run only through Slurm. Five additional random seeds
+and a numerical failure does not prove a biological assumption false. The numerical analysis runs through Slurm. Five additional random seeds
 and reference-depth perturbations remain separate analyses.

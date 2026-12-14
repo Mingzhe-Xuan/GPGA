@@ -147,34 +147,3 @@ def run(entries,output):
              'fit_failure_does_not_prove_biological_misspecification':True}
     write_json(output/'summary.json',summary)
     return summary
-
-
-def plot(output):
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-    output=Path(output);rows=json.loads((output/'curves.json').read_text());names=[]
-    for dataset in ('kang','baron','cellbench','gse220605'):
-        fig,axes=plt.subplots(2,3,figsize=(12,6.5))
-        for kind in ('learned','random'):
-            selected=sorted((r for r in rows if r['dataset']==dataset and r['method']==kind),key=lambda r:r['M'])
-            x=[r['M'] for r in selected]
-            for ax,key in [(axes[0,0],'RMSE'),(axes[1,2],'bulk_fit_seconds')]:
-                ax.plot(x,[np.nan if r[key] is None else r[key] for r in selected],marker='o',label=kind)
-            axes[0,1].plot(x,[r['qualified_units']/r['units'] for r in selected],marker='o',label=kind)
-        selected=sorted((r for r in rows if r['dataset']==dataset and r['method']=='learned'),key=lambda r:r['M'])
-        for ax,key in [(axes[0,2],'mean_ARI_all_half_pairs'),(axes[1,0],'count_minus_random_NLL_all_directions'),
-                       (axes[1,1],'mean_gene_posterior_entropy_all_geometries')]:
-            ax.plot([r['M'] for r in selected],[np.nan if r[key] is None else r[key] for r in selected],marker='o')
-        labels=['Original macro RMSE','Qualified original units / all units','A/B source-half ARI (M1 trivial)',
-                'Held-out NLL(count) - NLL(random)','Mean gene membership entropy (nats)','Unique bulk fit seconds']
-        for ax,label in zip(axes.flat,labels):
-            ax.set_title(label,fontsize=9);ax.set_xscale('log',base=2);ax.set_xticks([1,2,4,8,16],[1,2,4,8,16])
-            ax.set_xlabel('Program count M');ax.grid(alpha=.2)
-        axes[0,0].legend(fontsize=8);axes[0,1].set_ylim(-.03,1.03);axes[1,0].axhline(0,color='0.5',linewidth=.8)
-        fig.suptitle(dataset+': fixed fitted parents; missing scores remain gaps',fontsize=11)
-        fig.tight_layout(rect=(0,0,1,.95))
-        for ext in ('pdf','svg'):
-            name='capacity_evidence_'+dataset+'.'+ext;fig.savefig(output/name);names.append(name)
-        plt.close(fig)
-    return names

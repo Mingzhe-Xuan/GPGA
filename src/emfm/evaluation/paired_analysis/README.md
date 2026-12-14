@@ -19,7 +19,7 @@ the original calibration. Missing/failed folds stay in the expected denominator;
 no partial-success macro result is substituted. This module does not fit a
 deconvolution model or select a method/hyperparameter using evaluation truth.
 
-Real prediction loading, statistics and figures require the Slurm entry point.
+Real prediction loading and statistics require the Slurm entry point.
 Raw arrays remain ignored artifacts. The underlying successful source/status/
 protocol and full artifact manifests must be checked before any array reads.
 

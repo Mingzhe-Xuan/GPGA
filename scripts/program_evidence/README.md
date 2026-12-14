@@ -9,7 +9,7 @@ resource content belongs under the ignored persistent task cache.
 
 Submit through the existing `scripts/external_baselines/slurm_snapshot.sh`
 with a published immutable source and a verified private Python environment
-containing NumPy, SciPy, pandas and (only with `--plots`) Matplotlib. The original
+containing NumPy, SciPy and pandas. The original
 default deconvolution entrypoints and model settings are not changed.
 
 Annotation-manifest format:
@@ -28,12 +28,9 @@ unverified gene alias mapping is accepted. GO requires an appropriate frozen,
 already propagated human symbol-GMT. The optional `prepare_annotations.py`
 entry now constructs one from exact version-matched human GAF and go-basic
 resources, without changing the existing interpretation entry or its defaults.
-Per-case PDFs/SVGs use the original numeric labels independently, preserving
-uninformative/failed cases rather than selecting only attractive heatmaps.
+Program identifiers are local to each case.
 
-`replot.py` validates a successful exact parent and all artifact SHAs, copies
-the scientific tables byte-for-byte to a separate result directory, and repairs
-figure layout without repeating enrichment or model fitting. Its descriptive
+`summarize.py` verifies the parent artifacts and writes a separate numerical summary. Its descriptive
 report counts fold-wise ORA/matched-null BH discoveries at 0.05, retains every
 program, and reports annotation coverage. Cross-fold recurrence is descriptive:
 references overlap and numeric program labels are not aligned. No across-fold

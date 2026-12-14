@@ -140,36 +140,3 @@ def run(parent,settings,output):
         'pathway_activation_or_global_FDR_guarantee_claimed':False,'source_or_query_fits_changed':False}
     write_json(output/'summary.json',summary)
     return summary
-
-
-def plot(output):
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-    output=Path(output);rows=json.loads((output/'comparisons.json').read_text());cases=json.loads((output/'case_audit.json').read_text())
-    n=len(cases);fig,axes=plt.subplots((n+1)//2,2,figsize=(12,3.6*((n+1)//2)),squeeze=False,layout='constrained')
-    for ax,case in zip(axes.flat,cases):
-        selected=[r for r in rows if r['donor']==case['donor'] and r['kind']=='gene_sign_coherence']
-        types=list(dict.fromkeys(r['type'] for r in selected));M=len(case['program_sizes']);values=np.full((M,len(types)),np.nan)
-        for r in selected:
-            if r['eligible']:values[r['program'],types.index(r['type'])]=r['source_RNA_weighted_coherence']
-        artist=ax.imshow(values,vmin=0,vmax=1,cmap='viridis',aspect='auto')
-        ax.set_xticks(range(len(types)),types,rotation=40,ha='right',fontsize=7);ax.set_yticks(range(M),['Program '+str(m) for m in range(M)])
-        ax.set_title('Held-out donor '+case['donor']+' (program IDs local to this fold)',fontsize=9)
-        for r in selected:
-            ax.text(types.index(r['type']),r['program'],'q='+format(r['q_matched_BH'],'.2f'),ha='center',va='center',fontsize=6,color='white' if values[r['program'],types.index(r['type'])]<.5 else 'black')
-    for ax in list(axes.flat)[n:]:ax.set_axis_off()
-    fig.colorbar(artist,ax=list(axes.flat)[:n],shrink=.6,label='Source-RNA-weighted gene sign coherence')
-    fig.suptitle('Independent paired IFN response; source-matched random partitions; one joint BH family')
-    for ext in ['pdf','svg']:fig.savefig(output/('response_coherence.'+ext))
-    plt.close(fig)
-    with np.load(output/'null_statistics.npz',allow_pickle=False) as arrays:
-        distributions=[arrays['donor_'+c['donor']+'_null_interaction'] for c in cases]
-    fig,ax=plt.subplots(figsize=(10,5),layout='constrained');ax.boxplot(distributions,tick_labels=[c['donor'] for c in cases],showfliers=False)
-    chosen=[next(r for r in rows if r['donor']==c['donor'] and r['kind']=='shared_amplitude_interaction') for c in cases]
-    ax.scatter(range(1,n+1),[r['interaction_RMS_log2'] for r in chosen],color='tab:red',zorder=3,label='Observed frozen programs')
-    for i,r in enumerate(chosen,1):ax.annotate('q='+format(r['q_matched_BH'],'.2f'),(i,r['interaction_RMS_log2']),xytext=(0,8),textcoords='offset points',ha='center',fontsize=8)
-    ax.set_xlabel('Held-out donor (eight biological units)');ax.set_ylabel('Program x type interaction RMS (log2)')
-    ax.set_title('Common amplitude requires small interaction; boxes are source-matched random partitions',fontsize=10);ax.legend();ax.grid(axis='y',alpha=.2)
-    for ext in ['pdf','svg']:fig.savefig(output/('response_interaction.'+ext))
-    plt.close(fig)

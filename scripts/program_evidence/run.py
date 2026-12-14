@@ -16,10 +16,9 @@ def main():
     parser.add_argument('--storage-root',type=Path,required=True)
     parser.add_argument('--expected-source',required=True)
     parser.add_argument('--run-id',required=True)
-    parser.add_argument('--plots',action='store_true')
     args = parser.parse_args()
     if not os.environ.get('SLURM_JOB_ID') or os.environ.get('EMFM_JOB_SOURCE_COMMIT') != args.expected_source:
-        parser.error('Biological aggregation, enrichment and scientific figures require Slurm and exact source')
+        parser.error('Biological aggregation and enrichment require Slurm and exact source')
     import pandas as pd
     import numpy as np
     from scipy import sparse
@@ -73,12 +72,9 @@ def main():
     record = {'source_commit':args.expected_source,'job_id':os.environ['SLURM_JOB_ID'],
               'protocol_sha256':sha256_file(plan_path),'layout_sha256':args.layout_sha256,
               'annotation_manifest_sha256':args.annotation_sha256,'annotations':annotation_audit,
-              'storage':storage,'plots_requested':args.plots}
+              'storage':storage}
     (output/'config.json').write_text(json.dumps(record,indent=2))
     summary = run_study(parents['main-biology'],datasets,databases,settings,output)
-    if args.plots:
-        from emfm.evaluation.program_evidence.figures import plot
-        plot(output)
     (output/'completed.json').write_text(json.dumps({**record,'complete':True,'artifacts':{
         p.name:{'size':p.stat().st_size,'sha256':sha256_file(p)} for p in output.iterdir() if p.is_file()}},indent=2))
     print(json.dumps({'output':str(output),'summary':summary}),flush=True)

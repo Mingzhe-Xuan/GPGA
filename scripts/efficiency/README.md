@@ -1,8 +1,7 @@
 # Efficiency workers
 
 `summarize.py` validates a terminal formal producer and every artifact in Slurm,
-then writes complete-design cold/warm/memory tables, stage costs and scientific
-PDF/SVG plots. Failed groups remain censored. Query truth is read only for a
+then writes cold and warm timings, memory usage and stage costs. Failed groups remain censored. Query truth is read only for a
 same-first-query accuracy diagnostic after all fits; native readouts use the
 training-selected view. It neither selects a query-best view nor extrapolates
 the two fixed workloads to full-benchmark costs.

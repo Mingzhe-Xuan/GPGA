@@ -23,5 +23,4 @@ all three original M4 anchor records and exactly75 completed additional-seed
 controller records with status/source/manifest SHAs. It
 rechecks every scientific child's complete manifest, requires all100 unique
 points, retains failed seeds and produces descriptive ranges only when all five
-scores exist. Four PDF/SVG panels show RMSE and complete-unit qualification;
-no algorithmic seed range is called a biological confidence interval.
+scores exist. The results include RMSE and complete-unit qualification for each seed.

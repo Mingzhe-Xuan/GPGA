@@ -102,21 +102,3 @@ def summarize_state_mixture(directories,settings,output):
         response_agreement_is_descriptive_not_a_program_or_causal_validation=True,
         complete_drift_points=sum(r['complete'] for r in drift),full_range_areas=areas)
     write_json(output/'summary.json',summary);return summary
-
-
-def plot_drift(output):
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-    output=Path(output);rows=json.loads((output/'drift-curves.json').read_text())
-    fig,ax=plt.subplots(figsize=(7.6,4.7),layout='constrained')
-    for method in dict.fromkeys(r['method'] for r in rows):
-        selected=sorted([r for r in rows if r['method']==method],key=lambda r:r['strength'])
-        ax.plot([r['strength'] for r in selected],[r['donor_macro_L1_drift'] if r['complete'] else np.nan for r in selected],
-            marker='o',label=method,linewidth=1.3,markersize=4)
-    ax.set_xlabel('Within-type stimulated-state RNA share (nominal)')
-    ax.set_ylabel('Donor macro L1 prediction change from own zero')
-    ax.set_title('True type RNA shares fixed; full 8-donor grid\nMissing pairs remain missing; noise draws are not independent donors',fontsize=10)
-    ax.legend(fontsize=7);ax.grid(alpha=.2);ax.set_ylim(bottom=0)
-    for extension in ['pdf','svg']:fig.savefig(output/('false-composition-drift.'+extension),bbox_inches='tight',pad_inches=.15)
-    plt.close(fig)

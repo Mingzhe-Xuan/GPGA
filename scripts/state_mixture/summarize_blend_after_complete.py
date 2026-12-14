@@ -13,7 +13,6 @@ def main():
         parser.add_argument('--' + name, type=Path, required=True)
     for name in ['roster-sha256', 'original-layout-sha256', 'expected-source', 'run-id']:
         parser.add_argument('--' + name, required=True)
-    parser.add_argument('--plots', action='store_true')
     args = parser.parse_args()
     if (not os.environ.get('SLURM_JOB_ID')
             or os.environ.get('EMFM_JOB_SOURCE_COMMIT') != args.expected_source):
@@ -45,8 +44,6 @@ def main():
         '--original-layout-sha256', args.original_layout_sha256,
         '--storage-root', str(root), '--expected-source', args.expected_source,
         '--run-id', args.run_id]
-    if args.plots:
-        command.append('--plots')
     config = dict(source_commit=args.expected_source, job_id=os.environ['SLURM_JOB_ID'],
         roster_sha256=args.roster_sha256, protocol_sha256=protocol,
         original_layout_sha256=args.original_layout_sha256, layout_sha256=digest,

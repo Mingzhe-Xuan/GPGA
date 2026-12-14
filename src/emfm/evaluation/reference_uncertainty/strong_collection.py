@@ -1,6 +1,5 @@
-"""Read-only complete-grid validation and figures for strong reference effects."""
+"""Validate complete-grid results for strong reference effects."""
 import json
-from pathlib import Path
 import numpy as np
 from .collection import fixed_query_reference_omissions
 from .study import complete_range
@@ -100,44 +99,3 @@ def validated_effects(summary, anchors, deletions, rule):
     return dict(dataset=summary['dataset'], original_RMSE=original_rmse, effects=effects,
                 comparisons=comparisons, all_original_rows_scored=True,
                 population_confidence_interval=False, successful_subset_ranges_produced=False)
-
-
-def plot_effects(datasets, output):
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-    if list(datasets) != ['kang', 'baron']:
-        raise ValueError('Both original cohorts are required for the comparison figures')
-    output = Path(output)
-    names = []
-    for comparator in COMPARATORS:
-        label = 'BLEND default' if comparator == COMPARATORS[0] else 'BLEND EMMAP'
-        figure, axes = plt.subplots(2, 2, figsize=(10, 7), squeeze=False)
-        for column, (dataset, results) in enumerate(datasets.items()):
-            for row, estimand in enumerate(['fixed_original_queries', 'whole_cohort_deletion']):
-                ax = axes[row, column]
-                values = results['effects'][comparator][estimand]
-                x = np.arange(len(values))
-                y = [v['delta_RMSE'] if v['complete'] else np.nan for v in values]
-                ax.axhline(0, color='.5', linewidth=.8)
-                original = results['original_RMSE'][PRIMARY]-results['original_RMSE'][comparator]
-                ax.axhline(original, color='#b65b20', linestyle='--', label='Original full source')
-                ax.scatter(x, y, color='#1d647e', s=28, zorder=3, label='Every original deletion')
-                for i, value in enumerate(values):
-                    if not value['complete']:
-                        ax.text(i, 0, 'failed', rotation=90, va='bottom', fontsize=7)
-                ids = [v.get('omitted_reference_donor', v.get('omitted')) for v in values]
-                ax.set_xticks(x, labels=ids, rotation=45, ha='right')
-                ax.set_xlabel('Omitted reference donor' if row == 0 else 'Omitted cohort donor')
-                ax.set_ylabel('RMSE(M4) - RMSE('+label+')')
-                ax.set_title(dataset.capitalize()+(': original queries fixed' if row == 0 else ': query cohort also deleted'))
-                ax.grid(axis='y', alpha=.2)
-                ax.legend(fontsize=7, loc='best')
-        figure.suptitle(label+': complete reference refits; finite-cohort sensitivity, not a population CI', fontsize=10)
-        figure.tight_layout(rect=(0, 0, 1, .96))
-        for extension in ['pdf', 'svg']:
-            filename = comparator+'-reference-effects.'+extension
-            figure.savefig(output/filename)
-            names.append(filename)
-        plt.close(figure)
-    return names
