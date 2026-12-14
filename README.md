@@ -1,77 +1,80 @@
-# GPGA experiments
+<h1 align="center">GPGA</h1>
 
-GPGA learns gene programs from variation across reference samples and estimates cell-type RNA contributions in bulk expression. This repository contains the estimator, the public-data benchmarks and the islet and blood cohort analyses.
+<p align="center">
+  Official implementation of <strong>Gene Program-Guided Adaptation for Multi-Reference RNA Deconvolution</strong>
+</p>
 
-## Install and run
+<p align="center">
+  <a href="#method">Method</a> ·
+  <a href="#main-results">Main results</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="reproduction/README.md">Experiment guide</a>
+</p>
 
-Use Python 3.10 or later. From this directory, create a virtual environment, activate it and install the checkout. The paper's numerical library versions are in [the CPU constraints](configs/requirements-cpu.txt).
+GPGA estimates how much RNA each cell type contributes to a bulk sample. The same cell type can express genes differently across donors or conditions, so an increase in a gene's bulk count can reflect either a larger contribution from that type or a change in its expression. GPGA uses variation across reference samples to learn which genes can share an expression adjustment.
+
+## Method
+
+![GPGA learns gene programs from reference counts across donors, transfers the programs and reference profiles to each bulk sample, then uses within-program expression to estimate cell-type RNA contributions.](assets/gpga-workflow.png)
+
+1. **Learn gene programs from reference counts.** Within each cell type, GPGA compares how each gene's counts are distributed across reference sources. Genes with similar patterns form a program. The reference profiles and the learned gene groups carry forward to each bulk sample.
+2. **Estimate contributions in a new sample.** Each program can scale up or down by a sample-specific factor shared across cell types. Conditioning on the program's total count cancels that factor, so relative counts among its genes inform the mixture fit. GPGA then recovers the factors from the observed totals and computes each cell type's share of the RNA on the measured gene panel.
+
+## Main results
+
+Across three held-out benchmarks, GPGA achieved the lowest average RMSE (**2.49%**), followed by RNA-Sieve (**3.46%**). GPGA had the lowest error on Mixtures and Pancreas. On PBMC, RNA-Sieve ranked first at 3.57% and GPGA ranked second at 3.73%.
+
+**Absolute RMSE (%)** across all 13 methods. Lower is better. **Bold** marks the best result in each column and <ins>underline</ins> marks the second best. Avg. gives equal weight to each dataset and is computed before rounding.
+
+| Method | Mixtures | Pancreas | PBMC | Avg. |
+|:---|---:|---:|---:|---:|
+| GPGA | **1.62** | **2.12** | <ins>3.73</ins> | **2.49** |
+| EMixed-RNA | 2.00 | 2.92 | 6.17 | 3.70 |
+| DWLS pooled | 3.90 | 3.64 | 4.65 | 4.06 |
+| DWLS mean CPM | 3.89 | 3.81 | 5.04 | 4.24 |
+| RNA-Sieve | 2.58 | 4.21 | **3.57** | <ins>3.46</ins> |
+| BLEND default | 5.79 | 2.58 | 7.31 | 5.23 |
+| BLEND EM-MAP | 2.73 | <ins>2.57</ins> | 7.31 | 4.20 |
+| BayesPrism | <ins>1.73</ins> | 4.76 | 5.50 | 4.00 |
+| MuSiC | 6.81 | 3.72 | 4.52 | 5.02 |
+| MuSiC2 | 7.59 | 3.78 | 4.77 | 5.38 |
+| State 600M frozen | 2.80 | 14.90 | 14.93 | 10.88 |
+| Geneformer cancer frozen | 2.85 | 11.55 | 10.83 | 8.41 |
+| DSSC | 1.77 | 3.78 | 6.22 | 3.92 |
+
+Mixtures evaluates cell-number fractions in physical mixtures, using the training mixtures to calibrate RNA yield. Pancreas and PBMC evaluate RNA contributions on the selected genes in held-out donors. The [benchmark guide](reproduction/README.md#refit-the-three-benchmarks) gives the accessions and split for each dataset.
+
+## Quick start
+
+Clone the repository and create a Python environment. Python 3.12 works with the numerical library versions used in the experiments.
 
 ```sh
+git clone https://github.com/Mingzhe-Xuan/GPGA.git
+cd GPGA
 python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+```
+
+Activate the environment with `source .venv/bin/activate` on Linux or macOS, or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell. Install the dependencies and run the self-contained demo.
+
+```sh
 python -m pip install -c configs/requirements-cpu.txt -e ".[test]"
 python reproduce.py demo --out outputs/demo
-python -m pytest -q
 ```
 
-The demo learns four gene programs from reference counts, fits two bulk samples, and saves their estimated RNA contributions in `outputs/demo/fit.npz`.
+The demo fits two synthetic bulk samples with three cell types and four gene programs. In `outputs/demo/fit.npz`, each row of `rna_contributions` gives the three estimated RNA shares for one sample. The `program` array records the program assigned to each gene.
 
-## Refit the three benchmarks
+```python
+import numpy as np
 
-`fetch` obtains the original public files and verifies their SHA-256 values. `benchmark` fits the reference programs and each held-out query, writes sample-level predictions and prints the absolute RMSE. Kang raw export requires base R with `Rscript` on PATH. Use a compute allocation for full benchmark and cohort runs.
-
-```sh
-python reproduce.py fetch baron --out inputs/baron
-python reproduce.py benchmark baron --input inputs/baron/GSE84133_RAW.tar --out outputs/benchmarks
-python reproduce.py fetch kang --out inputs/kang
-python reproduce.py benchmark kang --input inputs/kang/Kang18_8vs8.Rda --out outputs/benchmarks
-python reproduce.py fetch gse220605 --out inputs/gse220605
-python reproduce.py benchmark gse220605 --input inputs/gse220605 --out outputs/benchmarks
+with np.load("outputs/demo/fit.npz") as fit:
+    print(fit["rna_contributions"].round(3))
 ```
 
-| Dataset | Held-out units and target | Expected GPGA RMSE |
-|---|---|---:|
-| GSE220605 | Six physical mixture compositions, three libraries per composition. The other five compositions calibrate the RNA-to-cell-number conversion. | 1.62% |
-| Baron, GSE84133 | Four held-out human donors. The target is each type's share of observed RNA on that fold's selected panel. | 2.12% |
-| Kang, GSE96583 / EH2259 | Eight held-out donors, each evaluated in control and stimulated conditions. Both conditions from the held-out donor are excluded from reference learning. | 3.73% |
+## Reproduce the experiments
 
-Source accessions, resource URLs and transfer checksums are used by [the downloader](reproduction/fetch.py). For pre-exported counts, Baron also accepts the original audit folder containing `counts-cells-by-genes.npz` and `metadata.csv.gz`. Kang also accepts the directory produced by the [R exporter](scripts/deconvolution_program_inputs/export_kang.R).
-
-## Apply GPGA to another panel
-
-```sh
-python reproduce.py fit --counts my-panel.npz --identity my-reference --out outputs/my-fit.npz
-```
-
-Supply `source_0`, `source_1`, … as gene-by-source matrices of nonnegative integer counts, one matrix per cell type. Each column represents a reference measurement for that type. `queries` is a nonempty samples-by-genes count matrix. All arrays share the same gene order. The example input is `outputs/demo/counts.npz`. Output `rna_contributions` is samples by type, in source order, and `program` gives each input gene's fitted program. The identity string controls the deterministic source initialization. The four-program model uses [the published fit settings](configs/deconvolution-count-supported-programs-v1.json).
-
-## Clinical applications
-
-The two primary analyses use the 1,000-gene panel. Base R exports the original public matrices. The islet analysis uses the six prespecified pancreatic types and complete HbA1c measurements. Blood uses six donor-disjoint folds to predict the eight measured immunophenotypes. The blood analysis uses subject bootstrap resampling for the fixed out-of-fold predictions. A separate paired bootstrap refits the readout within each resample.
-
-```sh
-python reproduce.py fetch islet --out inputs/islet
-python reproduce.py clinical islet --input inputs/islet --out outputs/clinical
-python reproduce.py fetch blood --out inputs/blood
-python reproduce.py clinical blood --input inputs/blood --out outputs/clinical
-```
-
-Full study source, including alternate panel sizes and reference scopes, is in [the application drivers](scripts/downstream_applications) and [statistical routines](src/emfm/evaluation/downstream_applications).
-
-## Experiment drivers
-
-| Experiment | Implementation |
-|---|---|
-| Source learning and conditional inference | [Count-supported programs](src/emfm/models/count_supported_programs), [conditional profile](src/emfm/models/program_profile), [fitting protocol](src/emfm/evaluation/count_supported_programs) |
-| Benchmark error and paired comparisons | [Benchmark folds](reproduction/benchmarks.py), [paired error analysis](scripts/paired_analysis) |
-| Classical and foundation baselines | [Author method drivers](scripts/external_baselines), [MuSiC](scripts/music_major), [DSSC](scripts/dssc_major), [frozen encoders](scripts/biological_fm) |
-| Program capacity and size-matched controls | [Capacity](scripts/program_capacity), [program budgets](scripts/program_budget), [random partitions](scripts/program_random_controls) |
-| Functional enrichment and source response | [Enrichment](scripts/program_evidence), [source response](scripts/response_evidence) |
-| State mixtures and reference deletion | [State mixtures](scripts/state_mixture), [reference deletion](scripts/reference_uncertainty) |
-| Runtime and memory | [Timing](scripts/efficiency), [matched timings](scripts/music_major/matched_efficiency.py) |
-| Islet and blood | [Primary analyses](reproduction/clinical.py), [readout uncertainty](src/emfm/evaluation/downstream_applications/refit_uncertainty.py) |
-
-Average RMSE is the unweighted mean of the three dataset RMSEs before rounding. The primary DSSC comparison uses initialization 1, and the primary MuSiC and MuSiC2 runs use seed 20261214.
-
-The original cluster drivers in `scripts/` retain their producer manifests, Slurm checks and historical storage paths. Exact author-baseline reruns through those drivers require their upstream inputs, R packages or GPU environments. The [author revisions](configs/external-baseline-author-sources-v1.json), [MuSiC source](configs/music2-baseline-v1.json), [DSSC protocol](configs/dssc-major-v1.json), [Geneformer dependencies](configs/requirements-geneformer-runtime.txt) and [State dependencies](configs/requirements-state-embedding.txt) record these separately. The portable commands above use the copied estimator and data routines directly.
+| To run | Start here |
+|:---|:---|
+| Fit GPGA to your own reference and bulk counts | [Input format and fit command](reproduction/README.md#apply-gpga-to-another-panel) |
+| Refit GPGA on Mixtures, Pancreas and PBMC | [Data downloads, held-out folds and commands](reproduction/README.md#refit-the-three-benchmarks) |
+| Reproduce the islet and blood analyses | [Cohort inputs and clinical endpoints](reproduction/README.md#clinical-applications) |
+| Run comparison methods, ablations and sensitivity analyses | [Experiment drivers and baseline environments](reproduction/README.md#experiment-drivers) |
