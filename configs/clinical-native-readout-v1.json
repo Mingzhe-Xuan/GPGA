@@ -1,0 +1,15 @@
+{
+  "native_input_plan": "configs/clinical-native-inputs-v1.json",
+  "protocol": "configs/clinical-flow-observables-v1.json",
+  "protocol_sha256": "36fc3cabc91171152fb6ccec789949561e9220be1de642e06fd1bcc09a2b153c",
+  "input_directory": "/data/users/xmz/em-bio/runs/clinical-flow-inputs/morandini_original_flow_inputs_20261205_v2",
+  "input_config_sha256": "119a2cf4bd9c1f78e531633575aab569bc5a05462aab40fd66fad4cbaea69fcb",
+  "families": {
+    "state-se600m": {"kind": "state", "cache": "/data/users/xmz/em-bio/runs/clinical-state-embeddings/morandini_state_se600m_native_20261205_v1", "publisher_assets": "configs/state-se600m-assets.json", "model_directory": "models/state-se600m"},
+    "state-se100m": {"kind": "state", "cache": "/data/users/xmz/em-bio/runs/clinical-state-embeddings/morandini_state_se100m_native_20261205_v1", "publisher_assets": "configs/state-se100m-assets.json", "model_directory": "models/state-se100m"},
+    "geneformer-v1": {"kind": "geneformer", "cache": "/data/users/xmz/em-bio/runs/geneformer-embeddings/morandini_geneformer_v1_encode_20261205_v1", "publisher_assets": "configs/geneformer-v1-10m-assets.json", "model_directory": "models/geneformer-v1-10m"},
+    "geneformer-cancer104m": {"kind": "geneformer", "cache": "/data/users/xmz/em-bio/runs/geneformer-embeddings/morandini_geneformer_cancer104m_encode_20261205_v1", "publisher_assets": "configs/geneformer-v2-104m-cancer-assets.json", "model_directory": "models/geneformer-cancer104m"}
+  },
+  "maximum_output_bytes": 134217728,
+  "scope": "Standard clinical native-feature controls fixed before any clinical model outcomes. Original156donors, all six outer folds and32/64/130label budgets; raw native views, individual-reference centroids, separately encoded raw-count pools, coordinates plus references, all-fixed and inner-only selected heads. Same external references and observed-label budgets as count baselines. No certification as leaf fractions and no new algorithmic novelty. Original316M/author classification adaptation/C2S remain separate missing controls."
+}
